@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>诗词拼图 · 国风益智</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- 主菜单 -->
+    <div id="menuScreen" class="menu-screen hidden">
+      <div>
+        <div class="menu-title">诗词拼图</div>
+        <div class="menu-subtitle">— 水墨方寸间，拼尽古今诗 —</div>
+      </div>
+
+      <div class="difficulty-cards">
+        <div class="difficulty-card" id="btnLevel4">
+          <span class="card-level">4</span>
+          <div class="card-name">四言短句</div>
+          <div class="card-desc">2×2 布局<br/>入门练手，品味绝句精华</div>
+        </div>
+        <div class="difficulty-card" id="btnLevel9">
+          <span class="card-level">9</span>
+          <div class="card-name">律诗九格</div>
+          <div class="card-desc">3×3 布局<br/>进阶挑战，感受韵律之美</div>
+        </div>
+        <div class="difficulty-card" id="btnLevel16">
+          <span class="card-level">16</span>
+          <div class="card-name">长诗十六</div>
+          <div class="card-desc">4×4 布局<br/>高手之路，通读经典长调</div>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button class="btn-secondary" id="btnHistory">
+          <span class="btn-icon">📜</span><span>历史记录</span>
+        </button>
+        <button class="btn-secondary" id="btnHelp">
+          <span class="btn-icon">❓</span><span>游戏说明</span>
+        </button>
+      </div>
+
+      <div style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(139,115,85,0.15)">
+        <div style="display:flex;justify-content:center;gap:48px;color:#8B7355;font-size:13px;letter-spacing:2px">
+          <div>四言最佳：<span id="best4" style="color:#B22222;font-weight:700">--:--</span></div>
+          <div>律诗最佳：<span id="best9" style="color:#B22222;font-weight:700">--:--</span></div>
+          <div>长诗最佳：<span id="best16" style="color:#B22222;font-weight:700">--:--</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="gameScreen" class="game-screen hidden">
+      <div class="game-header">
+        <div class="header-left">
+          <button class="btn-back" id="btnBackMenu" title="返回菜单">‹</button>
+        </div>
+        <div class="poem-info">
+          <div class="poem-title" id="poemTitle">—</div>
+          <div class="poem-meta" id="poemMeta">——</div>
+        </div>
+        <div class="header-right">
+          <div class="timer" id="timer">00:00</div>
+        </div>
+      </div>
+
+      <div class="game-canvas-wrap">
+        <canvas id="gameCanvas"></canvas>
+      </div>
+
+      <div class="game-footer">
+        <button class="btn-primary" id="btnHint">
+          <span class="btn-icon">💡</span>
+          <span class="btn-label">单次提示</span>
+        </button>
+        <button class="btn-primary" id="btnPreview">
+          <span class="btn-icon">👁</span>
+          <span class="btn-label">诗词预览</span>
+        </button>
+        <button class="btn-primary" id="btnReset">
+          <span class="btn-icon">↻</span>
+          <span class="btn-label">重置关卡</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 预览弹窗 -->
+  <div class="modal-overlay" id="previewModal">
+    <div class="modal">
+      <button class="modal-close" id="btnPreviewClose">×</button>
+      <div class="modal-title" id="previewTitle">—</div>
+      <div class="modal-author" id="previewAuthor">——</div>
+      <div class="modal-content" id="previewContent" style="white-space:pre-line"></div>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="UI.closeAllModals()">继续拼图</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通关弹窗 -->
+  <div class="modal-overlay" id="completeModal">
+    <div class="modal complete-modal">
+      <div class="complete-effect">
+        <canvas id="flowerCanvas"></canvas>
+      </div>
+      <div class="complete-body">
+        <div class="complete-title">妙哉！</div>
+        <div class="complete-subtitle">诗词完整，意境通达</div>
+        <div class="complete-stats">
+          <div class="stat-item">
+            <div class="stat-label">完成用时</div>
+            <div class="stat-value" id="completeTime">00:00<span class="new-record" id="recordFlag" style="display:none">新纪录！</span></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">难度等级</div>
+            <div class="stat-value" id="completeDiff">—</div>
+          </div>
+        </div>
+        <div class="complete-poem" id="completePoem" style="white-space:pre-line"></div>
+        <div style="font-size:14px;color:#8B7355;letter-spacing:2px;margin-bottom:20px" id="completePoemTitle">——</div>
+        <div class="modal-buttons">
+          <button class="btn-secondary" id="btnMenu">返回菜单</button>
+          <button class="btn-primary" id="btnNext">
+            <span class="btn-icon">→</span><span>下一关</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史记录弹窗 -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal">
+      <button class="modal-close" id="btnHistoryClose">×</button>
+      <div class="modal-title">墨痕录</div>
+      <div class="modal-author" id="totalCompleted">共通关 0 次</div>
+      <div class="best-times">
+        <div class="best-time-item">
+          <div class="best-time-label">四言最佳</div>
+          <div class="best-time-value" id="hBest4">--:--</div>
+        </div>
+        <div class="best-time-item">
+          <div class="best-time-label">律诗最佳</div>
+          <div class="best-time-value" id="hBest9">--:--</div>
+        </div>
+        <div class="best-time-item">
+          <div class="best-time-label">长诗最佳</div>
+          <div class="best-time-value" id="hBest16">--:--</div>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="UI.closeAllModals()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帮助弹窗 -->
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal">
+      <button class="modal-close" id="btnHelpClose">×</button>
+      <div class="modal-title">玩法说明</div>
+      <div class="modal-author">以字为砖，砌诗成韵</div>
+      <div style="text-align:left;line-height:2;color:#5D4037;padding:16px 8px;font-size:15px;letter-spacing:1px">
+        <p><b style="color:#B22222">◆ 拖拽拼字</b>：按住文字方块拖动，与目标位置方块交换顺序。</p>
+        <p><b style="color:#B22222">◆ 点击交换</b>：依次点击两个方块即可互换位置。</p>
+        <p><b style="color:#B22222">◆ 还原原诗</b>：将打乱的文字按正确诗句顺序排列完成拼图。</p>
+        <p><b style="color:#B22222">◆ 辅助道具</b>：</p>
+        <p style="padding-left:24px">💡 单次提示：自动归位一个错字，每关限用一次。</p>
+        <p style="padding-left:24px">👁 诗词预览：查看完整诗句内容。</p>
+        <p style="padding-left:24px">↻ 重置关卡：重新打乱并重置计时器。</p>
+        <p><b style="color:#B22222">◆ 水墨拖尾</b>：拖动时会留下笔墨痕迹，增添雅趣。</p>
+        <p><b style="color:#B22222">◆ 存档记录</b>：自动保存通关记录与各难度最佳成绩。</p>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn-primary" onclick="UI.closeAllModals()">开始游戏</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/poems.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/animation.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/drag.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
